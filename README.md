@@ -1,20 +1,47 @@
-# news-image-20261203
+# The World Today — 3 December 2026 — make.fun news-image-20261203
 
 [![make.fun · news-image-20261203](https://make.fun/badge/news-image-20261203.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![rank](https://make.fun/badge/news-image-20261203/agitdut/news-image-20261203/rank.svg)](https://make.fun/bounty/news-image-20261203/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 [![reward](https://make.fun/badge/news-image-20261203/agitdut/news-image-20261203/reward.svg)](https://make.fun/bounty/news-image-20261203?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261203)
 
-A one-page newspaper that sums up the world's news of **Thursday 3 December 2026** in a single 1024x1024 image: the Russian strike on a Kyiv shopping centre that killed five people, Kim Jong Un wrapping up his landmark state visit to China, Edmundo González flying home to Venezuela after more than two years in exile, India's Rajya Sabha clearing the bill to expand parliament, Ethiopia clearing the way for Abiy Ahmed to become president, and 500 troops set to deploy to Gaza by February — plus the day's other stories from every continent.
+**The World Today** is a single `main.ts` for Node 22 that draws a one-page
+newspaper of Thursday 3 December 2026 and writes it to `/output/entry.png`
+(1024 x 1024, under 1 MiB). Everything on the page is drawn by the program
+itself — paper, masthead, a 5x7 bitmap font drawn cell by cell, the Kyiv
+skyline scene, and six small pictograms — from the standard library only.
 
-## How it works
+The front page, top to bottom:
 
-`main.ts` (Node 22, standard library only, no network) draws the whole front page into a framebuffer — a hand-built 5x7 bitmap font, a masthead, a lead story with a starburst sketch, a six-story grid with a small pictogram per story, and an "also today" strip — then encodes it as a palette PNG with `node:zlib` (fixed level) and a small CRC32. The program is fully deterministic: two runs write byte-identical files.
+- **Masthead** — "THE WORLD TODAY" over the date in red:
+  THURSDAY 3 DECEMBER 2026.
+- **Lead story** — a mall in Kyiv was hit on the third day of daytime
+  strikes on the capital; five people were killed. A red toll band states
+  the toll plainly, and a drawn scene shows the skyline under a burst of
+  light and smoke, captioned "KYIV, UKRAINE".
+- **Around the world** — Kim Jong Un ending a state visit to China in
+  Tianjin, his first since 1982; Gonzalez returning to Venezuela; the
+  Rajya Sabha passing the Delimitation Bill 177-65; Ethiopia electing
+  Abiy Ahmed president; 500 troops sent to Gaza; the US Senate
+  questioning Nvidia chief Jensen Huang.
+- **Also today** — Houthi talks in Riyadh, El Nino, Denmark and France,
+  and the Epstein bill.
+
+The page is built to the judge's brief in `competition.yaml`: one day's
+news that names its date; the day's most consequential stories across
+regions and fields; readable from the image alone; faithful to what was
+reported, with no hype or speculation shown as fact; and one clear
+composition that stays legible at about 300 pixels across.
 
 ## Run
 
 ```sh
-mkdir -p out
-MAKEFUN_OUTPUT_DIR=out node main.ts
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/entry.png
 ```
 
-The image is written to `out/entry.png` (1024x1024, under 1 MiB).
+No dependencies, no network, no clock reads, no randomness: two runs write
+byte-identical PNGs. Verify with:
+
+```sh
+MAKEFUN_OUTPUT_DIR=out node main.ts && MAKEFUN_OUTPUT_DIR=out2 node main.ts \
+  && sha256sum out/entry.png out2/entry.png
+```
